@@ -3,118 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Da Bude Smurt | Game servers</title>
-<meta name="description" content="Our modded Minecraft servers: see who is online and how to join.">
-<link rel="canonical" href="https://dabudesmurt.me/">
+<meta name="site-state" content="off">
+<title>Da Bude Smurt</title>
 <link rel="icon" href="/assets/logo.png?v=3">
-<meta name="theme-color" content="#f06c08">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://dabudesmurt.me/">
-<meta property="og:title" content="Da Bude Smurt">
-<meta property="og:description" content="Our modded Minecraft servers: see what is online and how to join.">
-<meta property="og:image" content="https://dabudesmurt.me/assets/preview.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Da Bude Smurt game servers">
-<meta name="twitter:card" content="summary_large_image">
 <style>
   :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: #17181a; color: #f3f3f3; font: 16px/1.6 "Segoe UI", system-ui, sans-serif; }
-  header { background: #000; border-bottom: 3px solid #f06c08; }
-  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 20px; }
-  header .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding-block: 36px; }
-  header img { width: 150px; height: 150px; }
-  header .hello { flex: 1 1 280px; }
-  h1 { font-size: clamp(1.9rem, 6vw, 2.8rem); line-height: 1.15; margin: 0 0 8px; }
-  h2 { font-size: 1.5rem; margin: 16px 0 12px; }
-  h3 { font-size: 1.2rem; margin: 0; }
-  p { margin: 4px 0; color: #b9babe; }
-  header p { font-size: 1.1rem; }
-  a { color: #ff9a4a; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
-  .card { background: #232427; border-left: 4px solid #b0b1b5; border-radius: 8px; padding: 20px; }
-  .card.on { border-color: #6ccb8b; } .card.off { border-color: #ff8a80; }
-  .state { font-weight: 600; } .on .state { color: #6ccb8b; } .off .state { color: #ff8a80; }
-  .join { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 14px 0; }
-  code { font: 1rem Consolas, monospace; color: #f3f3f3; overflow-wrap: anywhere; }
-  button { font: inherit; font-weight: 600; background: #f06c08; color: #000; border: 0; border-radius: 6px; padding: 8px 16px; min-height: 44px; cursor: pointer; }
-  button:hover { background: #ff8224; }
-  .discord { display: inline-block; margin-top: 14px; padding: 10px 20px; border-radius: 6px; background: #5865f2; color: #fff; font-weight: 600; text-decoration: none; }
-  .discord:hover { background: #4752c4; }
-  :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-  ol { margin: 8px 0 0; padding-left: 22px; color: #dcdde0; }
-  li { margin: 6px 0; }
-  .note { font-size: .95rem; }
-  footer { border-top: 1px solid #35373b; }
+  body { margin: 0; min-height: 100vh; display: grid; place-content: center; justify-items: center; text-align: center; padding: 20px; background: #000; color: #f3f3f3; font: 18px/1.6 "Segoe UI", system-ui, sans-serif; }
+  h1 { font-size: 1.8rem; margin: 16px 0 0; }
+  p { color: #b9babe; margin: 8px 0; }
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <img src="/assets/logo.png?v=3" alt="" width="150" height="150">
-  <div class="hello"><h1>Da Bude Smurt</h1><p>Modded Minecraft with friends. Pick a server, install its modpack and join.</p><a class="discord" href="https://discord.gg/jWZazVEz7Y">Join our Discord</a></div>
-</div></header>
-<main class="wrap">
-  <h2>Our servers</h2>
-  <div class="cards">
-    <section class="card" data-address="atm10.dabudesmurt.me">
-      <h3>All The Mods 10</h3>
-      <p class="state">Checking...</p>
-      <p>Hundreds of mods in one huge world: tech, magic and exploring.</p>
-      <div class="join"><code>atm10.dabudesmurt.me</code><button type="button" aria-label="Copy the address of All The Mods 10">Copy address</button></div>
-      <p class="note">Modpack: <a href="https://www.curseforge.com/minecraft/modpacks/all-the-mods-10">All the Mods 10</a>, version <strong>8.7</strong> (Minecraft 1.21.1)</p>
-    </section>
-    <section class="card" data-address="sf4.dabudesmurt.me">
-      <h3>SkyFactory 4</h3>
-      <p class="state">Checking...</p>
-      <p>Start on a tiny island in the sky and build everything from nothing.</p>
-      <div class="join"><code>sf4.dabudesmurt.me</code><button type="button" aria-label="Copy the address of SkyFactory 4">Copy address</button></div>
-      <p class="note">Modpack: <a href="https://www.curseforge.com/minecraft/modpacks/skyfactory-4">SkyFactory 4</a>, version <strong>4.2.4</strong> (Minecraft 1.12.2)</p>
-    </section>
-  </div>
-  <p id="time" class="note" role="status"></p>
-  <noscript><p>Turn on JavaScript to see which servers are online.</p></noscript>
-
-  <h2>How to join</h2>
-  <ol>
-    <li>You need Minecraft: Java Edition and the <a href="https://www.curseforge.com/download/app">CurseForge app</a>.</li>
-    <li>In CurseForge, search for the server's modpack and install <strong>exactly the version shown above</strong>. Another version may not be able to join.</li>
-    <li>Give the game enough memory: for All The Mods 10, set 8 to 10 GB in the CurseForge settings.</li>
-    <li>Press Play. In the game, open Multiplayer and choose Add Server.</li>
-    <li>Paste the server's address. You don't need to type a port.</li>
-  </ol>
-  <p>Stuck? Ask in <a href="https://discord.gg/jWZazVEz7Y">our Discord</a>.</p>
-</main>
-<footer><div class="wrap"><p class="note">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p></div></footer>
-<script>
-// The public status service (mcstatus.io) asks the servers the same way the in-game server list does.
-const cards = [...document.querySelectorAll('[data-address]')];
-for (const card of cards) {
-  const button = card.querySelector('button');
-  button.onclick = async () => {
-    try { await navigator.clipboard.writeText(card.dataset.address); button.textContent = 'Copied'; } catch { button.textContent = 'Copy failed'; }
-    setTimeout(() => button.textContent = 'Copy address', 2000);
-  };
-}
-async function check(card) {
-  const state = card.querySelector('.state');
-  try {
-    const r = await fetch('https://api.mcstatus.io/v2/status/java/' + card.dataset.address, { signal: AbortSignal.timeout(15000) });
-    if (!r.ok) throw new Error(r.status);
-    const j = await r.json();
-    card.className = 'card ' + (j.online ? 'on' : 'off');
-    state.textContent = j.online ? `Online, ${j.players?.online ?? 0} of ${j.players?.max ?? '?'} players` : 'Offline right now';
-    return true;
-  } catch { card.className = 'card'; state.textContent = 'Status not available right now'; return false; }
-}
-async function checkAll() {
-  const ok = await Promise.all(cards.map(check));
-  document.getElementById('time').textContent = ok.includes(true)
-    ? 'Checked at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '. Updates every minute.'
-    : 'The status service did not answer. Trying again in a minute.';
-}
-checkAll();
-setInterval(() => { if (!document.hidden) checkAll(); }, 60000);
-</script>
+<img src="/assets/logo.png?v=3" alt="Da Bude Smurt" width="180" height="180">
+<h1>This page is offline right now</h1>
+<p>Please check back later.</p>
 </body>
 </html>
