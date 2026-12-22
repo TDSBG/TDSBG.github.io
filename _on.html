@@ -57,20 +57,22 @@
 <main class="wrap">
   <h2>Our servers</h2>
   <div class="cards">
-    <section class="card" data-address="atm10.dabudesmurt.me">
+    <!-- servers 20261222000000 -->
+    <section class="card" data-address="atm10.dabudesmurt.me" data-live="java">
       <h3>All The Mods 10</h3>
       <p class="state">Checking...</p>
       <p>Hundreds of mods in one huge world: tech, magic and exploring.</p>
       <div class="join"><code>atm10.dabudesmurt.me</code><button type="button" aria-label="Copy the address of All The Mods 10">Copy address</button></div>
       <p class="note">Modpack: <a href="https://www.curseforge.com/minecraft/modpacks/all-the-mods-10">All the Mods 10</a>, version <strong>8.7</strong> (Minecraft 1.21.1)</p>
     </section>
-    <section class="card" data-address="sf4.dabudesmurt.me">
+    <section class="card" data-address="sf4.dabudesmurt.me" data-live="java">
       <h3>SkyFactory 4</h3>
       <p class="state">Checking...</p>
       <p>Start on a tiny island in the sky and build everything from nothing.</p>
       <div class="join"><code>sf4.dabudesmurt.me</code><button type="button" aria-label="Copy the address of SkyFactory 4">Copy address</button></div>
       <p class="note">Modpack: <a href="https://www.curseforge.com/minecraft/modpacks/skyfactory-4">SkyFactory 4</a>, version <strong>4.2.4</strong> (Minecraft 1.12.2)</p>
     </section>
+    <!-- /servers -->
   </div>
   <p id="time" class="note" role="status"></p>
   <noscript><p>Turn on JavaScript to see which servers are online.</p></noscript>
@@ -88,7 +90,7 @@
 <footer><div class="wrap"><p class="note">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p></div></footer>
 <script>
 // The public status service (mcstatus.io) asks the servers the same way the in-game server list does.
-const cards = [...document.querySelectorAll('[data-address]')];
+const cards = [...document.querySelectorAll('[data-address]')], live = cards.filter(c => c.dataset.live);
 for (const card of cards) {
   const button = card.querySelector('button');
   button.onclick = async () => {
@@ -108,7 +110,7 @@ async function check(card) {
   } catch { card.className = 'card'; state.textContent = 'Status not available right now'; return false; }
 }
 async function checkAll() {
-  const ok = await Promise.all(cards.map(check));
+  const ok = await Promise.all(live.map(check));
   document.getElementById('time').textContent = ok.includes(true)
     ? 'Checked at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '. Updates every minute.'
     : 'The status service did not answer. Trying again in a minute.';
