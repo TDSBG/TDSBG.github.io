@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server status | Da Bude Smurt</title>
+<meta name="description" content="See which Da Bude Smurt game servers are online and how to join.">
+<link rel="icon" href="/assets/logo.png?v=3">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #17181a; color: #f3f3f3; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+  header { background: #000; border-bottom: 3px solid #f06c08; }
+  header div, main { max-width: 720px; margin: 0 auto; padding: 16px 20px; }
+  header div { display: flex; align-items: center; gap: 16px; }
+  h1 { font-size: 1.6rem; margin: 0; }
+  h2 { font-size: 1.15rem; margin: 0; }
+  ul { list-style: none; margin: 12px 0; padding: 0; }
+  li { background: #232427; border-left: 4px solid #b0b1b5; border-radius: 8px; padding: 16px 18px; margin-bottom: 12px; }
+  li.on { border-color: #6ccb8b; }
+  li.off { border-color: #ff8a80; }
+  p { margin: 4px 0; color: #b0b1b5; }
+  .on .state { color: #6ccb8b; } .off .state { color: #ff8a80; }
+  .join { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; }
+  code { font: 1rem Consolas, monospace; color: #f3f3f3; overflow-wrap: anywhere; }
+  button { font: inherit; font-weight: 600; background: #f06c08; color: #000; border: 0; border-radius: 6px; padding: 8px 16px; min-height: 44px; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header><div><img src="/assets/logo.png?v=3" alt="Da Bude Smurt" width="68" height="68"><h1>Server status</h1></div></header>
+<main>
+  <ul id="list"></ul>
+  <p id="time" role="status">Checking the servers...</p>
+  <noscript><p>Turn on JavaScript to see live status. Join with atm10.dabudesmurt.me or sf4.dabudesmurt.me.</p></noscript>
+</main>
+<script>
+// Minecraft servers only: the public status service (mcstatus.io) asks them the same way the in-game server list does.
+const servers = [
+  { name: 'All The Mods 10', address: 'atm10.dabudesmurt.me' },
+  { name: 'SkyFactory 4', address: 'sf4.dabudesmurt.me' }
+];
+const make = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+for (const s of servers) {
+  s.row = make('li'); s.state = make('p', 'Checking...', 'state');
+  const join = make('div', '', 'join'), copy = make('button', 'Copy address');
+  copy.setAttribute('aria-label', 'Copy the address of ' + s.name);
+  copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(s.address); copy.textContent = 'Copied'; } catch { copy.textContent = 'Copy failed'; }
+    setTimeout(() => copy.textContent = 'Copy address', 2000);
+  };
+  join.append(make('code', s.address), copy);
+  s.row.append(make('h2', s.name), s.state, join);
+  document.getElementById('list').append(s.row);
+}
+async function check(s) {
+  try {
+    const r = await fetch('https://api.mcstatus.io/v2/status/java/' + s.address, { signal: AbortSignal.timeout(15000) });
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    s.row.className = j.online ? 'on' : 'off';
+    s.state.textContent = j.online ? `Online, ${j.players?.online ?? 0} of ${j.players?.max ?? '?'} players` : 'Offline';
+    return true;
+  } catch { s.row.className = ''; s.state.textContent = 'Status not available right now'; return false; }
+}
+async function checkAll() {
+  const ok = await Promise.all(servers.map(check));
+  document.getElementById('time').textContent = ok.some(x => x)
+    ? 'Checked at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '. Updates every minute.'
+    : 'The status service did not answer. Trying again in a minute.';
+}
+checkAll();
+setInterval(() => { if (!document.hidden) checkAll(); }, 60000);
+</script>
+</body>
+</html>
