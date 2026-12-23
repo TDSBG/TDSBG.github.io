@@ -46,8 +46,11 @@
   ol { margin: 8px 0 0; padding-left: 22px; color: #dcdde0; }
   li { margin: 6px 0; }
   .note { font-size: .95rem; }
-  .song { color: #f3f3f3; font-size: 1.1rem; overflow-wrap: anywhere; }
-  .song:empty, #music .note:empty { display: none; }
+  #music { flex: 0 1 290px; padding: 14px 18px; }
+  #music h2 { font-size: 1.1rem; margin: 0; } #music p { margin: 0; line-height: 1.45; }
+  .song { color: #f3f3f3; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .song:empty, .queue:empty { display: none; }
+  @media (max-width: 800px) { #music { flex-basis: 100%; } }
   footer { border-top: 1px solid #35373b; }
 </style>
 </head>
@@ -55,6 +58,13 @@
 <header><div class="wrap">
   <img src="/assets/logo.png?v=3" alt="" width="150" height="150">
   <div class="hello"><h1>Da Bude Smurt</h1><p>Modded Minecraft with friends. Pick a server, install its modpack and join.</p><a class="discord" href="https://discord.gg/jWZazVEz7Y">Join our Discord</a></div>
+  <section id="music" class="card" hidden>
+    <h2>DaBudeSmurt 24/7</h2>
+    <p class="note">Discord music bot</p>
+    <p class="state"></p>
+    <p class="song"></p>
+    <p class="note queue"></p>
+  </section>
 </div></header>
 <main class="wrap">
   <h2>Our servers</h2>
@@ -78,16 +88,6 @@
   </div>
   <p id="time" class="note" role="status"></p>
   <noscript><p>Turn on JavaScript to see which servers are online.</p></noscript>
-
-  <section id="music" hidden>
-    <h2>Music on our Discord</h2>
-    <div class="card">
-      <h3>Music bot</h3>
-      <p class="state"></p>
-      <p class="song"></p>
-      <p class="note"></p>
-    </div>
-  </section>
 
   <h2>How to join</h2>
   <ol>
@@ -127,20 +127,20 @@ async function checkAll() {
     ? 'Checked at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '. Updates every minute.'
     : 'The status service did not answer. Trying again in a minute.';
 }
-// The music bot reports to music.dabudesmurt.me. The section stays hidden until that answers.
+// The music bot reports to music.dabudesmurt.me. The card stays hidden until that answers.
 const music = document.getElementById('music');
 async function checkMusic() {
-  const [state, song, note] = ['.state', '.song', '.note'].map(s => music.querySelector(s)), card = music.querySelector('.card');
+  const [state, song, note] = ['.state', '.song', '.queue'].map(s => music.querySelector(s));
   try {
     const r = await fetch('https://music.dabudesmurt.me/', { signal: AbortSignal.timeout(15000) });
     if (!r.ok) throw new Error(r.status);
     const j = await r.json();
-    card.className = 'card ' + (j.online ? 'on' : 'off');
+    music.className = 'card ' + (j.online ? 'on' : 'off');
     state.textContent = !j.online ? 'Offline right now' : !j.title ? 'Online, nothing is playing' : j.paused ? 'Paused' : 'Now playing';
-    song.textContent = j.online && j.title || '';
+    song.textContent = song.title = j.online && j.title || '';
     note.textContent = j.online && j.queued ? `${j.queued} more ${j.queued === 1 ? 'song' : 'songs'} in the queue` : '';
     music.hidden = false;
-  } catch { card.className = 'card'; state.textContent = 'Status not available right now'; song.textContent = note.textContent = ''; }
+  } catch { music.className = 'card'; state.textContent = 'Status not available right now'; song.textContent = note.textContent = ''; }
 }
 checkAll(); checkMusic();
 setInterval(() => { if (!document.hidden) checkAll(); }, 60000);
