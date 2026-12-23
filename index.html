@@ -63,6 +63,15 @@
   @keyframes bar { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
   @media (prefers-reduced-motion: reduce) { .playing .bars i { animation: none; } }
   @media (max-width: 905px) { #music { flex-basis: 100%; } }
+  .players { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; padding: 0; color: #f3f3f3; }
+  .players li { display: flex; align-items: center; gap: 8px; margin: 0; padding: 4px 10px 4px 4px; background: #17181a; border-radius: 6px; font-size: .95rem; overflow-wrap: anywhere; }
+  .players img { width: 24px; height: 24px; border-radius: 4px; image-rendering: pixelated; } .players .more { padding-left: 10px; color: #b9babe; }
+  .restart:empty { display: none; }
+  .news { background: #2b1a0d; border: 1px solid #4a3320; border-radius: 14px; padding: 16px 20px; margin-bottom: 24px; }
+  .news h2 { margin: 0; font-size: 1.2rem; color: #ff9a4a; } .news .text { color: #f3f3f3; white-space: pre-line; overflow-wrap: anywhere; }
+  details { background: #232427; border-radius: 8px; margin: 8px 0; }
+  summary { padding: 12px 16px; font-weight: 600; cursor: pointer; } summary:hover { color: #ff9a4a; }
+  details p { padding: 0 16px 14px; margin: 0; }
   footer { border-top: 1px solid #35373b; }
 </style>
 </head>
@@ -80,6 +89,8 @@
   </section>
 </div></header>
 <main class="wrap">
+  <!-- news -->
+  <!-- /news -->
   <h2>Our servers</h2>
   <div class="cards">
     <!-- servers 20261222000000 -->
@@ -110,7 +121,15 @@
     <li>Press Play. In the game, open Multiplayer and choose Add Server.</li>
     <li>Paste the server's address. You don't need to type a port.</li>
   </ol>
-  <p>Stuck? Ask in <a href="https://discord.gg/jWZazVEz7Y">our Discord</a>.</p>
+
+  <h2>Something not working?</h2>
+  <details><summary>It says my mods are missing, wrong or incompatible</summary><p>Your modpack version is different from the server's. In CurseForge, install exactly the version shown on the server's card above.</p></details>
+  <details><summary>The game crashes, freezes or never finishes loading</summary><p>It probably needs more memory. In CurseForge, open the settings, choose Minecraft and raise the allocated memory. All The Mods 10 needs 8 to 10 GB. Close other big programs too. The first start of a big modpack can take several minutes.</p></details>
+  <details><summary>I can't connect, or it says "Timed out"</summary><p>First check that the server's card above says Online. Then copy the address with the button and paste it without a port or spaces. If it still times out, try once more: the first join to a big modpack is slow.</p></details>
+  <details><summary>It says "Invalid session" or "Failed to verify username"</summary><p>Close the game and its launcher, open them again and sign in to your Minecraft account.</p></details>
+  <details><summary>It says I'm not on the whitelist</summary><p>Send us your exact Minecraft name on Discord.</p></details>
+  <details><summary>I don't want my name shown on this page</summary><p>On All The Mods 10, open Options, then Online, in Minecraft and turn off "Allow Server Listings". You'll still be counted, but without your name.</p></details>
+  <p>Still stuck? Ask in <a href="https://discord.gg/jWZazVEz7Y">our Discord</a>.</p>
 </main>
 <footer><div class="wrap"><p class="note">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p></div></footer>
 <script>
@@ -123,16 +142,43 @@ for (const card of cards) {
     setTimeout(() => button.textContent = 'Copy address', 2000);
   };
 }
+// Players who turned off "Allow Server Listings" have an empty id: they are only counted.
+function showPlayers(card, players) {
+  card.querySelector('.players')?.remove();
+  const known = (players?.list ?? []).filter(p => /^[\w.*-]{1,32}$/.test(p.name_clean) && /[1-9a-f]/i.test(p.uuid)), more = (players?.online ?? 0) - known.length;
+  if (!known.length) return;
+  const list = document.createElement('ul'); list.className = 'players'; list.setAttribute('aria-label', 'Playing now');
+  for (const p of known) {
+    const li = document.createElement('li'), face = new Image(24, 24);
+    face.alt = ''; face.onerror = () => face.style.visibility = 'hidden'; face.src = 'https://mc-heads.net/avatar/' + encodeURIComponent(p.uuid) + '/48';
+    li.append(face, p.name_clean); list.append(li);
+  }
+  if (more > 0) { const li = document.createElement('li'); li.className = 'more'; li.textContent = `and ${more} more`; list.append(li); }
+  card.querySelector('.state').after(list);
+}
+// Nightly restarts are in the time of the PC that runs the servers; visitors see their own time.
+// shortcut: an hour off in the night the clocks change.
+function restartText(at) {
+  if (!at) return '';
+  const minutes = t => { const [h, m] = t.split(':'); return h * 60 + +m; };
+  const now = new Date(), here = now.toLocaleTimeString('en-GB', { timeZone: 'EET', hour: '2-digit', minute: '2-digit' });
+  const left = (minutes(at) - minutes(here) + 1440) % 1440, h = Math.floor(left / 60), m = left % 60;
+  const when = new Date(now.getTime() + left * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return `Next restart at ${when} (${left ? 'in ' + [h && h + ' h', m && m + ' min'].filter(Boolean).join(' ') : 'now'}), if nobody is playing`;
+}
 async function check(card) {
-  const state = card.querySelector('.state');
+  const state = card.querySelector('.state'), restart = card.querySelector('.restart');
+  if (restart) restart.textContent = '';
   try {
     const r = await fetch('https://api.mcstatus.io/v2/status/java/' + card.dataset.address, { signal: AbortSignal.timeout(15000) });
     if (!r.ok) throw new Error(r.status);
     const j = await r.json();
     card.className = 'card ' + (j.online ? 'on' : 'off');
     state.textContent = j.online ? `Online, ${j.players?.online ?? 0} of ${j.players?.max ?? '?'} players` : 'Offline right now';
+    showPlayers(card, j.online ? j.players : null);
+    if (restart && j.online) restart.textContent = restartText(card.dataset.restart);
     return true;
-  } catch { card.className = 'card'; state.textContent = 'Status not available right now'; return false; }
+  } catch { card.className = 'card'; state.textContent = 'Status not available right now'; showPlayers(card); return false; }
 }
 async function checkAll() {
   const ok = await Promise.all(live.map(check));
