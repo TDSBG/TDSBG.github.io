@@ -76,6 +76,7 @@
   .how .card { gap: 4px; } .how ol { margin: 0; }
   @media (max-width: 480px) { .cards .card { padding: 16px; } .top { gap: 10px; } .icon { width: 44px; height: 44px; } .top h3 { font-size: 1.1rem; } .top .state { padding: 2px 9px; font-size: .8rem; } }
   .restart:empty { display: none; }
+  #silent { margin: 0 0 16px; padding: 12px 16px; background: #2b1a0d; border: 1px solid #4a3320; border-radius: 10px; color: #f3f3f3; }
   .news { background: #2b1a0d; border: 1px solid #4a3320; border-radius: 14px; padding: 16px 20px; margin-bottom: 24px; }
   .news h2 { margin: 0; font-size: 1.2rem; color: #ff9a4a; } .news .text { color: #f3f3f3; white-space: pre-line; overflow-wrap: anywhere; }
   details { background: #232427; border-radius: 8px; margin: 8px 0; }
@@ -101,6 +102,7 @@
   <!-- news -->
   <!-- /news -->
   <h2>Our servers</h2>
+  <p id="silent" role="status" hidden></p>
   <div class="cards">
     <!-- servers 20261223212940 -->
     <section class="card" data-address="atm10.dabudesmurt.me" data-live="java">
@@ -196,6 +198,7 @@ function showIcon(card, data) {
   const img = new Image(56, 56); img.alt = ''; img.onload = () => box.replaceChildren(img); img.src = data;
 }
 async function check(card) {
+  if (card.dataset.live === 'pc') return checkOther(card);
   const state = card.querySelector('.state'), restart = card.querySelector('.restart');
   if (restart) restart.textContent = '';
   try {
@@ -210,7 +213,28 @@ async function check(card) {
     return true;
   } catch { card.className = 'card'; state.textContent = 'Status unknown'; showPlayers(card); return false; }
 }
+// Other games can't be asked from here, so the PC that runs the servers reports every 5 minutes which of them are on.
+// No report for 15 minutes: that PC is off, offline or signed out, and nothing is known.
+let report = null;
+async function readReport() {
+  try {
+    const r = await fetch('https://music.dabudesmurt.me/servers', { signal: AbortSignal.timeout(15000) });
+    const j = r.ok ? await r.json() : null; report = Number.isInteger(j?.age) ? j : null;
+  } catch { report = null; }
+  const silent = document.getElementById('silent'); silent.hidden = !(report?.age > 900);
+  if (!silent.hidden) {
+    const at = new Date(Date.now() - report.age * 1000), today = at.toDateString() === new Date().toDateString();
+    silent.textContent = `Our server PC has not reported since ${at.toLocaleString([], { ...(today ? {} : { day: 'numeric', month: 'short' }), hour: '2-digit', minute: '2-digit' })}. Servers may be offline for now.`;
+  }
+}
+function checkOther(card) {
+  const on = report?.age <= 900 ? report.servers?.[card.dataset.address] : undefined;
+  card.className = 'card' + (on === undefined ? '' : on ? ' on' : ' off');
+  card.querySelector('.state').textContent = on === undefined ? 'Status unknown' : on ? 'Online' : 'Offline';
+  return on !== undefined;
+}
 async function checkAll() {
+  await readReport();
   const ok = await Promise.all(live.map(check));
   document.getElementById('time').textContent = !live.length ? '' : ok.includes(true)
     ? 'Checked at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '. Updates every minute.'
