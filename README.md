@@ -11,6 +11,7 @@
 | 🟢 **Live status** | Which servers are online, and who is playing |
 | 📋 **Easy joining** | Copy the address with one button, and follow the steps |
 | 📦 **Modpack versions** | The exact version you need to install |
+| 🗺️ **Live map** | Look around the world of a server that has a map, in your browser |
 | 🌙 **Restart times** | A countdown to the next nightly restart |
 | 🎵 **Music bot** | What our Discord music bot is playing |
 | 🛟 **Help** | Answers to common problems when joining |
