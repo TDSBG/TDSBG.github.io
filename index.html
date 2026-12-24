@@ -49,6 +49,8 @@
   button:hover { background: #ff8224; }
   .discord { display: inline-block; margin-top: 14px; padding: 10px 20px; border-radius: 6px; background: #5865f2; color: #fff; font-weight: 600; text-decoration: none; }
   .discord:hover { background: #4752c4; }
+  .map { align-self: flex-start; padding: 8px 16px; border: 1px solid #f06c08; border-radius: 8px; color: #ff9a4a; font-weight: 600; text-decoration: none; }
+  .map:hover { background: #2b1a0d; } .map[hidden] { display: none; }
   :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   ol { margin: 8px 0 0; padding-left: 22px; color: #dcdde0; }
   li { margin: 6px 0; }
@@ -104,7 +106,7 @@
   <h2>Our servers</h2>
   <p id="silent" role="status" hidden></p>
   <div class="cards">
-    <!-- servers 20261223220938 -->
+    <!-- servers 20261224184331 -->
     <section class="card" data-address="atm10.dabudesmurt.me" data-live="java">
       <div class="top">
         <div class="icon" aria-hidden="true">A</div>
@@ -113,6 +115,7 @@
       </div>
       <p>Hundreds of mods in one huge world: tech, magic and exploring.</p>
       <p class="note">Modpack: <a href="https://www.curseforge.com/minecraft/modpacks/all-the-mods-10">All the Mods 10</a>, version <strong>8.7</strong></p>
+      <a class="map" href="https://map.dabudesmurt.me/" hidden>Live map</a>
       <div class="join"><code>atm10.dabudesmurt.me</code><button type="button" aria-label="Copy the address of All The Mods 10">Copy</button></div>
     </section>
     <section class="card" data-address="sf4.dabudesmurt.me" data-live="java">
@@ -197,6 +200,12 @@ function showIcon(card, data) {
   if (!box || box.querySelector('img') || !data?.startsWith('data:image/png;base64,')) return;
   const img = new Image(56, 56); img.alt = ''; img.onload = () => box.replaceChildren(img); img.src = data;
 }
+// The map runs on the game server. Its button shows only while the map answers, tested with a small picture from it.
+function checkMap(card) {
+  const link = card.querySelector('.map'); if (!link) return;
+  const probe = new Image(); probe.onload = () => link.hidden = false; probe.onerror = () => link.hidden = true;
+  probe.src = new URL('assets/logoCircle64.png?t=' + Date.now(), link.href);
+}
 async function check(card) {
   if (card.dataset.live === 'pc') return checkOther(card);
   const state = card.querySelector('.state'), restart = card.querySelector('.restart');
@@ -234,7 +243,7 @@ function checkOther(card) {
   return on !== undefined;
 }
 async function checkAll() {
-  await readReport();
+  await readReport(); cards.forEach(checkMap);
   const ok = await Promise.all(live.map(check));
   document.getElementById('time').textContent = !live.length ? '' : ok.includes(true)
     ? 'Checked at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '. Updates every minute.'
