@@ -106,7 +106,7 @@
   <h2>Our servers</h2>
   <p id="silent" role="status" hidden></p>
   <div class="cards">
-    <!-- servers 20261227055243 -->
+    <!-- servers 20261229191208 -->
     <section class="card" data-address="atm10.dabudesmurt.me" data-live="java">
       <div class="top">
         <div class="icon" aria-hidden="true">A</div>
@@ -220,10 +220,13 @@ async function readReport() {
     const r = await fetch('https://music.dabudesmurt.me/servers', { signal: AbortSignal.timeout(15000) });
     const j = r.ok ? await r.json() : null; report = Number.isInteger(j?.age) ? j : null;
   } catch { report = null; }
-  const silent = document.getElementById('silent'); silent.hidden = !(report?.age > 900);
+}
+// A server that answers means the PC is on and only its reports are missing.
+function showOutage() {
+  const silent = document.getElementById('silent'); silent.hidden = !(report?.age > 900) || live.some(c => c.classList.contains('on'));
   if (!silent.hidden) {
     const at = new Date(Date.now() - report.age * 1000), today = at.toDateString() === new Date().toDateString();
-    silent.textContent = `Our server PC has not reported since ${at.toLocaleString([], { ...(today ? {} : { day: 'numeric', month: 'short' }), hour: '2-digit', minute: '2-digit' })}. Servers may be offline for now.`;
+    silent.textContent = `Our server PC has been offline since about ${at.toLocaleString([], { ...(today ? {} : { day: 'numeric', month: 'short' }), hour: '2-digit', minute: '2-digit' })}, so you can't join right now. It's not a problem with your game. The servers come back once the PC is on again.`;
   }
 }
 function checkOther(card) {
@@ -234,7 +237,7 @@ function checkOther(card) {
 }
 async function checkAll() {
   await readReport(); cards.forEach(checkMap);
-  const ok = await Promise.all(live.map(check));
+  const ok = await Promise.all(live.map(check)); showOutage();
   document.getElementById('time').textContent = !live.length ? '' : ok.includes(true)
     ? 'Checked at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '. Updates every minute.'
     : 'The status service did not answer. Trying again in a minute.';
