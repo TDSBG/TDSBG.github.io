@@ -2,6 +2,7 @@
 
 <h1 align="center">Da Bude Smurt</h1>
 <p align="center">The website of our game servers, for us and our friends.</p>
+<p align="center"><a href="https://dabudesmurt.me"><img src="https://img.shields.io/website?url=https%3A%2F%2Fdabudesmurt.me&style=flat-square&label=website&up_message=online&up_color=F06C08&labelColor=17181A" alt="Is the website online"></a> <img src="https://img.shields.io/badge/hosted_on-GitHub_Pages-F06C08?style=flat-square&labelColor=17181A" alt="hosted on: GitHub Pages"> <img src="https://img.shields.io/badge/cookies-none-F06C08?style=flat-square&labelColor=17181A" alt="cookies: none"></p>
 <p align="center"><b><a href="https://dabudesmurt.me">Open the website</a></b> · <b><a href="https://discord.gg/jWZazVEz7Y">Join our Discord</a></b></p>
 
 ## What's on the page
@@ -28,6 +29,10 @@ One plain HTML page on GitHub Pages: no framework, no build step, no cookies.
 | [`assets/`](assets) | The logo and the preview picture |
 
 Our own app updates the server cards, so changes made by hand between the `servers` markers are overwritten.
+
+## For friends
+
+[DBSM](https://github.com/TDSBG/DBSM) is our small Windows app to see, start and stop the servers. It needs a code from us.
 
 ## Thanks to
 
